@@ -1,0 +1,31 @@
+:root{
+  --bg:#0f1724; --card:#0b1220; --accent:#1fb6ff; --muted:#98a0ad; --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Arial;color:#e6eef8;background:
+linear-gradient(180deg,#071022 0%, #0b1220 60%);-webkit-font-smoothing:antialiased}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px}
+.card{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));border-radius:12px;padding:20px 22px;box-shadow:0 8px 30px rgba(2,6,23,0.6);border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(6px);overflow:hidden;transform-origin:center;transition:transform .25s}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-head h1{font-size:20px;margin:0;color:var(--accent)}
+.muted{color:var(--muted);font-size:13px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.field{display:flex;flex-direction:column}
+.field.full{grid-column:1/-1}
+.field span{font-size:13px;color:#cfe7ff;margin-bottom:6px}
+.field input, .field select, .field textarea{background:var(--glass);border:1px solid rgba(255,255,255,0.05);padding:10px;border-radius:8px;color:#eaf6ff;outline:none;font-size:14px}
+.field textarea{resize:vertical;min-height:60px}
+.field .hint{color:var(--muted);font-size:12px;margin-top:6px}
+.actions{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:16px}
+.btn{background:linear-gradient(90deg,var(--accent),#00d4ff);color:#02111a;padding:10px 14px;border-radius:10px;border:none;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(31,182,255,0.08);transition:transform .12s}
+.btn:hover{transform:translateY(-3px)}
+.btn.ghost{background:transparent;color:#9fb2c9;border:1px solid rgba(255,255,255,0.03)}
+.fielderror{color:#ffb4b4;font-size:13px;height:18px;margin-top:6px}
+.field.invalid input, .field.invalid select, .field.invalid textarea{box-shadow:0 0 0 4px rgba(255,80,80,0.06);border-color:#ff6060}
+#messages .errors{background:#2b0b0b;color:#ffd6d6;padding:8px;border-radius:8px;margin-bottom:10px}
+#previewWrap{margin-top:8px}
+#preview{display:none;max-width:160px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);box-shadow:0 6px 22px rgba(1,6,12,0.6)}
+
+/* responsive */
+@media (max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:560px){ .grid{grid-template-columns:1fr} .card{padding:16px} .actions{flex-direction:column-reverse;align-items:stretch} }
