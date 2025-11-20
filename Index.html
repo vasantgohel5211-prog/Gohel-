@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Employee Registration</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="wrap">
+    <form id="empForm" class="card" method="post" action="process.php" enctype="multipart/form-data" novalidate>
+      <header class="card-head">
+        <h1>Employee Registration</h1>
+        <p class="muted">All fields marked with * are required. Photo JPG/PNG ≤ 2MB.</p>
+      </header>
+
+      <div id="messages" aria-live="polite"></div>
+
+      <div class="grid">
+        <label class="field">
+          <span>Employee ID * (5 digits)</span>
+          <input name="employee_id" id="employee_id" type="text" pattern="\d{5}" maxlength="5" required inputmode="numeric" />
+          <small class="hint">e.g. 01234</small>
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>First name *</span>
+          <input name="first_name" id="first_name" type="text" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Last name *</span>
+          <input name="last_name" id="last_name" type="text" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Date of birth *</span>
+          <input name="dob" id="dob" type="date" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Gender *</span>
+          <select name="gender" id="gender" required>
+            <option value="">Select</option>
+            <option>Male</option><option>Female</option><option>Other</option>
+          </select>
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Department *</span>
+          <input name="department" id="department" type="text" required placeholder="e.g. HR, Sales" />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Position *</span>
+          <input name="position" id="position" type="text" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Joining date *</span>
+          <input name="join_date" id="join_date" type="date" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Salary (optional)</span>
+          <input name="salary" id="salary" type="number" step="0.01" min="0" />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Phone * (10 digits)</span>
+          <input name="phone" id="phone" type="text" pattern="\d{10}" maxlength="10" inputmode="numeric" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field">
+          <span>Email *</span>
+          <input name="email" id="email" type="email" required />
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field full">
+          <span>Address *</span>
+          <textarea name="address" id="address" rows="3" required></textarea>
+          <div class="fielderror"></div>
+        </label>
+
+        <label class="field full">
+          <span>Photo * (JPG/PNG ≤ 2MB)</span>
+          <input name="photo" id="photo" type="file" accept=".jpg,.jpeg,.png" required />
+          <div class="fielderror"></div>
+          <div id="previewWrap"><img id="preview" alt="photo preview" /></div>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn">Register Employee</button>
+        <button type="reset" class="btn ghost">Reset</button>
+      </div>
+    </form>
+  </main>
+
+  <script>
+  (function(){
+    const form = document.getElementById('empForm');
+    const requiredEls = form.querySelectorAll('[required]');
+    const messages = document.getElementById('messages');
+    const preview = document.getElementById('preview');
+    const photo = document.getElementById('photo');
+
+    function setError(el,msg){
+      const wrap = el.closest('.field');
+      const err = wrap && wrap.querySelector('.fielderror');
+      if(err){ err.textContent = msg || ''; wrap.classList.toggle('invalid', !!msg); }
+    }
+
+    function validateField(el){
+      if(el.type==='file'){
+        if(!el.files || !el.files[0]){ setError(el,'Photo required'); return false; }
+        const f = el.files[0];
+        if(f.size > 2*1024*1024){ setError(el,'Photo must be ≤ 2MB'); return false; }
+        if(!['image/jpeg','image/png'].includes(f.type)){ setError(el,'Photo must be JPG or PNG'); return false; }
+        setError(el,''); return true;
+      }
+      if(el.tagName.toLowerCase()==='select'){
+        if(!el.value){ setError(el,'Choose an option'); return false; } setError(el,''); return true;
+      }
+      if(el.type==='email'){
+        if(!el.value.trim()) { setError(el,'Required'); return false; }
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim());
+        if(!ok){ setError(el,'Enter valid email'); return false; } setError(el,''); return true;
+      }
+      if(el.name==='employee_id'){
+        if(!/^\d{5}$/.test(el.value.trim())){ setError(el,'Employee ID must be 5 digits'); return false; } setError(el,''); return true;
+      }
+      if(el.name==='phone'){
+        if(!/^\d{10}$/.test(el.value.trim())){ setError(el,'Phone must be 10 digits'); return false; } setError(el,''); return true;
+      }
+      if(!el.value || !el.value.trim()){ setError(el,'Required'); return false; }
+      setError(el,''); return true;
+    }
+
+    requiredEls.forEach(el=>{
+      el.addEventListener('blur',()=>validateField(el));
+      el.addEventListener('change',()=>validateField(el));
+      el.addEventListener('input',()=>validateField(el));
+    });
+
+    photo.addEventListener('change', function(){
+      const f = this.files && this.files[0];
+      if(!f){ preview.src=''; preview.style.display='none'; return; }
+      const reader = new FileReader();
+      reader.onload = e => { preview.src = e.target.result; preview.style.display='block'; };
+      reader.readAsDataURL(f);
+    });
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      messages.innerHTML='';
+      let firstInvalid = null, ok=true;
+      requiredEls.forEach(el=>{
+        const v = validateField(el);
+        if(!v && ok){ ok=false; firstInvalid=el; }
+      });
+      if(!ok){
+        messages.innerHTML = '<div class="errors">Please fix the fields highlighted.</div>';
+        firstInvalid.scrollIntoView({behavior:'smooth', block:'center'}); firstInvalid.focus();
+        return;
+      }
+      // submit normally
+      form.submit();
+    });
+  })();
+  </script>
+</body>
+</html>
